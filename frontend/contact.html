@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Contact</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Poppins;
+}
+
+body{
+background:#0b1120;
+color:white;
+}
+
+/* NAVBAR */
+
+.navbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:20px 60px;
+background:rgba(255,255,255,0.05);
+backdrop-filter:blur(10px);
+}
+
+.logo{
+font-size:22px;
+font-weight:600;
+}
+
+nav a{
+margin-left:20px;
+text-decoration:none;
+color:#ddd;
+font-weight:500;
+}
+
+/* CONTACT SECTION */
+
+.contact{
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+min-height:80vh;
+padding:100px 20px;
+}
+
+.contact h1{
+font-size:42px;
+margin-bottom:40px;
+
+background:linear-gradient(90deg,#ff00cc,#3333ff);
+-webkit-background-clip:text;
+color:transparent;
+}
+
+/* CONTACT CARD */
+
+.contact form{
+
+width:420px;
+
+background:rgba(255,255,255,0.05);
+
+padding:40px;
+
+border-radius:18px;
+
+border:1px solid rgba(255,255,255,0.1);
+
+backdrop-filter:blur(15px);
+
+box-shadow:
+0 10px 40px rgba(0,0,0,0.6),
+0 0 25px rgba(255,0,200,0.15);
+
+transition:0.3s;
+
+}
+
+/* CARD HOVER */
+
+.contact form:hover{
+
+transform:translateY(-6px);
+
+box-shadow:
+0 20px 60px rgba(0,0,0,0.8),
+0 0 30px rgba(255,0,200,0.4);
+
+}
+
+/* INPUT */
+
+.contact input,
+.contact textarea{
+
+padding:14px;
+
+border:none;
+
+border-radius:10px;
+
+background:#1f2937;
+
+color:white;
+
+font-size:14px;
+
+margin-bottom:15px;
+
+width:100%;
+
+outline:none;
+
+transition:0.3s;
+
+}
+
+/* INPUT FOCUS */
+
+.contact input:focus,
+.contact textarea:focus{
+
+box-shadow:0 0 10px #6366f1;
+
+}
+
+/* TEXTAREA */
+
+.contact textarea{
+height:120px;
+resize:none;
+}
+
+/* BUTTON */
+
+.contact button{
+
+width:100%;
+
+padding:14px;
+
+border:none;
+
+border-radius:10px;
+
+background:linear-gradient(90deg,#ff00cc,#3333ff);
+
+color:white;
+
+font-weight:600;
+
+cursor:pointer;
+
+transition:0.3s;
+
+}
+
+/* BUTTON HOVER */
+
+.contact button:hover{
+
+transform:translateY(-2px);
+
+box-shadow:0 10px 25px rgba(255,0,200,0.6);
+
+}
+
+/* MOBILE */
+
+@media(max-width:768px){
+
+.navbar{
+flex-direction:column;
+gap:10px;
+}
+
+.contact form{
+width:90%;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header class="navbar">
+
+<div class="logo">Dharmesh</div>
+
+<nav>
+
+<a href="index.html">Home</a>
+<a href="about.html">About</a>
+<a href="projects.html">Projects</a>
+<a href="contact.html">Contact</a>
+
+</nav>
+
+</header>
+
+
+<section class="contact">
+
+<h1>Contact Me</h1>
+
+<form id="contactForm">
+
+<input type="text" id="name" placeholder="Name" required>
+
+<input type="email" id="email" placeholder="Email" required>
+
+<textarea id="message" placeholder="Message" required></textarea>
+
+<button type="submit">Send Message</button>
+
+</form>
+
+</section>
+
+<script src="script.js"></script>
+
+</body>
+
+</html>

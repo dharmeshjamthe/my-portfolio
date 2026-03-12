@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Admin Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Poppins;
+}
+
+body{
+background:#0b1120;
+color:white;
+padding:40px;
+}
+
+/* TITLE */
+
+h1{
+text-align:center;
+margin-bottom:40px;
+
+background:linear-gradient(90deg,#ff00cc,#3333ff);
+-webkit-background-clip:text;
+color:transparent;
+}
+
+/* GRID */
+
+.messages-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+gap:25px;
+}
+
+/* CARD */
+
+.message-card{
+
+background:rgba(255,255,255,0.05);
+
+padding:25px;
+
+border-radius:15px;
+
+border:1px solid rgba(255,255,255,0.1);
+
+backdrop-filter:blur(10px);
+
+box-shadow:0 10px 40px rgba(0,0,0,0.6);
+
+transition:0.3s;
+
+}
+
+.message-card:hover{
+
+transform:translateY(-5px);
+
+box-shadow:0 20px 50px rgba(0,0,0,0.8);
+
+}
+
+/* TEXT */
+
+.name{
+font-size:20px;
+font-weight:600;
+margin-bottom:5px;
+}
+
+.email{
+font-size:14px;
+color:#9ca3af;
+margin-bottom:10px;
+}
+
+.message{
+font-size:15px;
+line-height:1.6;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Contact Messages</h1>
+
+<div class="messages-grid" id="messagesContainer"></div>
+
+<script>
+
+async function loadMessages(){
+
+const res = await fetch("http://127.0.0.1:8000/messages")
+
+const data = await res.json()
+
+const container = document.getElementById("messagesContainer")
+
+container.innerHTML=""
+
+data.forEach(msg => {
+
+container.innerHTML += `
+
+<div class="message-card">
+
+<div class="name">${msg.name}</div>
+
+<div class="email">${msg.email}</div>
+
+<div class="message">${msg.message}</div>
+
+</div>
+
+`
+
+})
+
+}
+
+loadMessages()
+
+</script>
+
+</body>
+
+</html>
