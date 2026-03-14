@@ -7,7 +7,7 @@ const API_URL = "http://127.0.0.1:8001";
 
 async function loadProjects(){
 
-const res = await fetch("http://127.0.0.1:8001/projects")
+const res = await fetch(`${API_URL}/projects`)
 
 const data = await res.json()
 
@@ -84,6 +84,11 @@ if (form) {
 
 }
 
+
+// ==========================
+// PROJECT MODAL
+// ==========================
+
 function openProject(project){
 
 const title=document.getElementById("project-title")
@@ -137,5 +142,125 @@ document.getElementById("project-modal").style.display="block"
 function closeProject(){
 
 document.getElementById("project-modal").style.display="none"
+
+}
+const toggle = document.getElementById("menu-toggle")
+const nav = document.getElementById("nav-links")
+
+toggle.addEventListener("click",()=>{
+nav.classList.toggle("active")
+})
+
+function toggleChat(){
+
+let chat = document.getElementById("chat-window");
+let box = document.getElementById("chat-messages");
+
+if(chat.style.display === "flex"){
+chat.style.display = "none";
+}else{
+chat.style.display = "flex";
+
+if(box.innerHTML===""){
+box.innerHTML += "<p><b>Bot:</b> Hi! 👋 I'm Dharmesh's AI assistant. Ask me about projects, skills or resume.</p>";
+}
+
+}
+
+}
+
+
+async function sendMessage(){
+
+let input = document.getElementById("chat-input");
+let message = input.value;
+
+if(message==="") return;
+
+let box = document.getElementById("chat-messages");
+
+box.innerHTML += "<p><b>You:</b> "+message+"</p>";
+
+input.value="";
+
+let res = await fetch("http://127.0.0.1:8001/chat",{
+
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({message:message})
+
+});
+
+let data = await res.json();
+
+box.innerHTML += "<p><b>Bot:</b> "+data.reply+"</p>";
+
+box.scrollTop = box.scrollHeight;
+
+}
+
+
+// ENTER KEY SEND MESSAGE
+
+document.addEventListener("DOMContentLoaded",()=>{
+
+let input = document.getElementById("chat-input");
+
+if(input){
+
+input.addEventListener("keypress",(e)=>{
+
+if(e.key==="Enter"){
+sendMessage();
+}
+
+});
+
+}
+
+});
+
+
+// QUICK BUTTONS
+
+function quickAsk(type){
+
+let box = document.getElementById("chat-messages");
+
+if(type==="projects"){
+
+box.innerHTML += "<p><b>You:</b> My Projects</p>";
+
+box.innerHTML += "<p><b>Bot:</b> I built a Retail ERP system, a Data Analytics Dashboard, and this Portfolio Website.</p>";
+
+box.innerHTML += "<p><b>Bot:</b> Opening projects page...</p>";
+
+setTimeout(()=>{
+window.location.href="projects.html";
+},2000);
+
+}
+
+if(type==="skills"){
+
+box.innerHTML += "<p><b>You:</b> My Skills</p>";
+
+box.innerHTML += "<p><b>Bot:</b> Python, SQL, Data Analytics, Power BI, HTML, CSS, JavaScript and FastAPI.</p>";
+
+}
+
+if(type==="resume"){
+
+box.innerHTML += "<p><b>You:</b> Download Resume</p>";
+
+box.innerHTML += "<p><b>Bot:</b> Downloading resume...</p>";
+
+window.open("http://127.0.0.1:8001/download-resume");
+
+}
+
+box.scrollTop = box.scrollHeight;
 
 }

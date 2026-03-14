@@ -91,6 +91,13 @@ font-size:15px;
 line-height:1.6;
 }
 
+.card{
+background:rgba(255,255,255,0.05);
+padding:20px;
+margin:20px;
+border-radius:10px;
+}
+
 </style>
 
 </head>
@@ -98,6 +105,7 @@ line-height:1.6;
 <body>
 
 <h1>Contact Messages</h1>
+<div id="messages"></div>
 
 <div class="messages-grid" id="messagesContainer"></div>
 
@@ -107,23 +115,23 @@ async function loadMessages(){
 
 const res = await fetch("http://127.0.0.1:8000/messages")
 
-const data = await res.json()
+const messages = await res.json()
 
-const container = document.getElementById("messagesContainer")
+const container = document.getElementById("messages")
 
 container.innerHTML=""
 
-data.forEach(msg => {
+messages.forEach(msg => {
 
 container.innerHTML += `
 
-<div class="message-card">
+<div class="card">
 
-<div class="name">${msg.name}</div>
+<h3>${msg.name}</h3>
 
-<div class="email">${msg.email}</div>
+<p><b>Email:</b> ${msg.email}</p>
 
-<div class="message">${msg.message}</div>
+<p>${msg.message}</p>
 
 </div>
 
