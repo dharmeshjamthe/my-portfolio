@@ -9,15 +9,29 @@ from fastapi.middleware.cors import CORSMiddleware
 from supabase import create_client, Client
 import os
 from dotenv import load_dotenv
+from google import genai
+from fastapi.responses import FileResponse
 
 load_dotenv()
 
+# ENV variables load
 SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_KEY = os.getenv("SUPABASE_KEY")
 
+# GEMINI KEY load
+API_KEY = os.getenv("GEMINI_API_KEY")
+
+print("GEMINI KEY:", API_KEY)
+
+# Gemini client
+client = genai.Client(api_key=API_KEY)
+
+# Supabase client
 supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 
 app = FastAPI()
+
+# ---------------- SQLITE DATABASE ----------------
 
 conn = sqlite3.connect("messages.db", check_same_thread=False)
 cursor = conn.cursor()
@@ -33,6 +47,8 @@ message TEXT
 
 conn.commit()
 
+# ---------------- CORS ----------------
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -41,47 +57,35 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# ---------------- HOME ----------------
+
 @app.get("/")
 def home():
-
     return {"message": "Portfolio API Running"}
 
+# ---------------- CONTACT SAVE (OLD CRUD) ----------------
 
-# CONTACT FORM API
-
-@app.post("/contact")
-
+@app.post("/contact-save")
 def contact(data: ContactMessage):
-
     save_message(data)
-
     return {"status": "message saved"}
 
-
-# GET PROJECTS
+# ---------------- PROJECTS ----------------
 
 @app.get("/projects")
-
 def projects():
-
     return get_projects()
 
-
-# ADD PROJECT
+# ---------------- ADD PROJECT ----------------
 
 @app.post("/projects")
-
 def create_project(data: Project):
-
     add_project(data)
-
     return {"status": "project added"}
 
-
-# RESUME DOWNLOAD TRACK
+# ---------------- RESUME DOWNLOAD TRACK ----------------
 
 @app.post("/resume-download")
-
 def resume_download(request: Request):
 
     ip = request.client.host
@@ -90,10 +94,7 @@ def resume_download(request: Request):
 
     return {"status": "download tracked"}
 
-from fastapi.responses import FileResponse
-
-from fastapi.responses import FileResponse
-import os
+# ---------------- RESUME DOWNLOAD ----------------
 
 @app.get("/download-resume")
 def download_resume():
@@ -105,22 +106,23 @@ def download_resume():
         filename="Dharmesh_Jamthe_Resume.pdf",
         media_type="application/pdf"
     )
-    
+
+# ---------------- CONTACT FORM + EMAIL ----------------
+
 class Contact(BaseModel):
     name: str
     email: str
     message: str
+
 @app.post("/contact")
 def receive_contact(data: Contact):
 
-    # Save in database
     cursor.execute(
         "INSERT INTO contacts(name,email,message) VALUES (?,?,?)",
         (data.name, data.email, data.message)
     )
-    conn.commit()
 
-    # EMAIL SEND
+    conn.commit()
 
     sender = os.getenv("EMAIL_USER")
     password = os.getenv("EMAIL_PASS")
@@ -138,6 +140,7 @@ Message:
 """
 
     msg = MIMEText(body)
+
     msg["Subject"] = subject
     msg["From"] = sender
     msg["To"] = sender
@@ -149,6 +152,8 @@ Message:
 
     return {"message": "Message sent successfully"}
 
+# ---------------- GET MESSAGES (SUPABASE) ----------------
+
 @app.get("/messages")
 def get_messages():
 
@@ -156,43 +161,63 @@ def get_messages():
 
     return response.data
 
-# ---------------- CHATBOT API ----------------
+# ---------------- CHATBOT ----------------
 
 class Message(BaseModel):
     message: str
 
-
 @app.post("/chat")
 def chat(msg: Message):
 
-    user = msg.message.lower()
+    try:
 
-    if "project" in user:
-        return {
-            "reply": "Dharmesh built a Retail ERP system using FastAPI and Supabase. It manages shop purchases, barcode scanning and stock tracking."
-        }
+        prompt = f"""
+Respond in this format:
 
-    elif "skills" in user:
-        return {
-            "reply": "Dharmesh's skills include Python, FastAPI, SQL, Data Analytics, HTML, CSS and JavaScript."
-        }
+- Use bullet points
+- Keep each point on a new line
+- Avoid markdown symbols like ** or *
+You are an AI assistant for Dharmesh Jamthe's portfolio.
 
-    elif "experience" in user:
-        return {
-            "reply": "Dharmesh is a 3rd year BTech student at Sage University and has completed the Google Data Analytics certification."
-        }
+Only answer questions related to Dharmesh's projects.
 
-    elif "contact" in user:
-        return {
-            "reply": "You can contact Dharmesh through the contact form on this portfolio or via LinkedIn."
-        }
+Projects:
 
-    elif "resume" in user:
-        return {
-            "reply": "You can download Dharmesh's resume directly from the resume section of this portfolio."
-        }
+1️⃣ Retail ERP System  
+Description: Inventory and purchase management system with barcode scanning.  
+Tech Stack: Python, FastAPI, SQL, Barcode Scanner  
+Purpose: Helps shops manage stock, purchases and product tracking efficiently.
 
-    else:
-        return {
-            "reply": "Hi! I am Dharmesh's portfolio assistant. You can ask me about projects, skills, experience or resume."
-        }
+2️⃣ Data Analytics Dashboard  
+Description: Power BI dashboard for analyzing retail sales data.  
+Tech Stack: Power BI, SQL, Excel  
+Purpose: Visualizes sales trends and business insights.
+
+3️⃣ Portfolio Website  
+Description: Personal developer portfolio with AI chatbot.  
+Tech Stack: HTML, CSS, JavaScript, FastAPI, Gemini API  
+Purpose: Showcases Dharmesh's skills, projects and resume.
+
+4️⃣ Barcode Inventory System  
+Description: System to track products and stock using barcode scanning.  
+Tech Stack: Python, FastAPI, SQLite  
+Purpose: Simplifies product tracking and inventory control.
+
+Rules:
+- Only talk about these projects.
+- If user asks something unrelated say:
+"Please ask about Dharmesh's projects."
+
+User question:
+{msg.message}
+"""
+
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=prompt
+        )
+
+        return {"reply": response.text}
+
+    except Exception as e:
+        return {"reply": str(e)}

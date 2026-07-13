@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>My Life</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Poppins;
+}
+
+body{
+overflow-x:hidden;
+
+/* 🔥 PREMIUM DOT GRADIENT */
+
+background:
+radial-gradient(circle at 20% 20%, rgba(255,255,255,0.05) 1px, transparent 1px),
+radial-gradient(circle at 80% 80%, rgba(255,255,255,0.04) 1px, transparent 1px),
+linear-gradient(135deg,#1a120b,#000000);
+
+background-size:40px 40px,40px 40px,100% 100%;
+color:white;
+
+}
+
+/* TITLE */
+
+.title{
+position:fixed;
+top:40px;
+left:60px;
+font-size:42px;
+font-weight:700;
+z-index:10;
+}
+
+/* HERO */
+
+.hero{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:flex-end;
+}
+
+/* AVATAR */
+
+.avatar-container{
+width:420px;
+height:350px; /* 👈 chest tak */
+overflow:hidden;
+}
+
+/* SPACER */
+
+.spacer{
+height:40vh;
+}
+
+/* CARDS SECTION */
+
+.cards-section{
+padding:80px 40px;
+}
+
+/* GRID */
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+gap:40px;
+max-width:1100px;
+margin:auto;
+}
+
+/* CARD */
+
+.card{
+background:rgba(255,255,255,0.05);
+border:1px solid rgba(255,255,255,0.1);
+
+border-radius:18px;
+overflow:hidden;
+
+backdrop-filter:blur(10px);
+
+transform:translateY(60px);
+opacity:0;
+
+transition:0.8s ease;
+}
+
+.card.show{
+transform:translateY(0);
+opacity:1;
+}
+
+.card img{
+width:100%;
+height:200px;
+object-fit:cover;
+}
+
+.card h3{
+padding:18px;
+text-align:center;
+font-weight:500;
+}
+
+/* HOVER */
+
+.card:hover{
+transform:translateY(-8px) scale(1.02);
+box-shadow:0 20px 60px rgba(0,0,0,0.5);
+}
+
+</style>
+
+<script type="importmap">
+{
+ "imports":{
+ "three":"https://unpkg.com/three@0.160.0/build/three.module.js"
+ }
+}
+</script>
+
+</head>
+
+<body>
+
+<!-- TITLE -->
+
+<div class="title">My Life</div>
+
+<!-- HERO -->
+
+<section class="hero">
+
+<div class="avatar-container">
+<canvas id="avatarCanvas"></canvas>
+</div>
+
+</section>
+
+<div class="spacer"></div>
+
+<!-- CARDS -->
+
+<section class="cards-section">
+
+<div class="grid">
+
+<div class="card">
+<img src="images/cricket.jpg">
+<h3>Cricket</h3>
+</div>
+
+<div class="card">
+<img src="images/singer.jpg">
+<h3>Music</h3>
+</div>
+
+<div class="card">
+<img src="images/hobbies.jpg">
+<h3>Hobbies</h3>
+</div>
+
+</div>
+
+</section>
+
+<script type="module">
+
+import * as THREE from "three";
+import { GLTFLoader } from "https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
+
+/* THREE */
+
+const scene=new THREE.Scene();
+
+const camera=new THREE.PerspectiveCamera(60,window.innerWidth/window.innerHeight,0.1,1000);
+
+camera.position.set(0,1.5,3);
+
+const renderer=new THREE.WebGLRenderer({
+canvas:document.getElementById("avatarCanvas"),
+alpha:true
+});
+
+renderer.setSize(window.innerWidth,window.innerHeight);
+
+const light=new THREE.DirectionalLight(0xffffff,2);
+light.position.set(2,5,5);
+scene.add(light);
+
+const loader=new GLTFLoader();
+
+let avatar;
+
+loader.load("assets/avatar.glb",(gltf)=>{
+
+avatar=gltf.scene;
+
+avatar.scale.set(1.6,1.6,1.6);
+
+avatar.position.set(0,-1.2,0); // 👈 crop adjust
+
+scene.add(avatar);
+
+});
+
+/* ANIMATION */
+
+function animate(){
+
+requestAnimationFrame(animate);
+
+if(avatar){
+avatar.rotation.y += 0.002;
+}
+
+renderer.render(scene,camera);
+
+}
+
+animate();
+
+/* SCROLL */
+
+window.addEventListener("scroll",()=>{
+
+const scrollY=window.scrollY;
+
+if(avatar){
+avatar.rotation.y = scrollY * 0.002;
+avatar.position.y = -1.2 - scrollY * 0.001;
+}
+
+/* cards animation */
+
+document.querySelectorAll(".card").forEach(card=>{
+
+const top=card.getBoundingClientRect().top;
+
+if(top < window.innerHeight*0.85){
+card.classList.add("show");
+}
+
+});
+
+});
+
+</script>
+
+</body>
+</html>

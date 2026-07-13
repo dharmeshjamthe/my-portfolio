@@ -1,4 +1,4 @@
-const API_URL = "http://127.0.0.1:8001";
+const API_URL = "http://127.0.0.1:8000";;
 
 
 // ==========================
@@ -18,8 +18,7 @@ container.innerHTML=""
 data.forEach(project=>{
 
 container.innerHTML += `
-
-<div class="project-card">
+<div class="project-card" onclick="openProject('${project.slug}')">
 
 <h3>${project.title}</h3>
 
@@ -32,8 +31,6 @@ container.innerHTML += `
 })
 
 }
-
-loadProjects()
 
 
 // ==========================
@@ -151,116 +148,504 @@ toggle.addEventListener("click",()=>{
 nav.classList.toggle("active")
 })
 
+    
 function toggleChat(){
 
-let chat = document.getElementById("chat-window");
-let box = document.getElementById("chat-messages");
+const chat=document.getElementById("chat-window")
 
-if(chat.style.display === "flex"){
-chat.style.display = "none";
-}else{
-chat.style.display = "flex";
+chat.style.display=
+chat.style.display==="flex"?"none":"flex"
 
-if(box.innerHTML===""){
-box.innerHTML += "<p><b>Bot:</b> Hi! 👋 I'm Dharmesh's AI assistant. Ask me about projects, skills or resume.</p>";
+if(chat.style.display==="flex"){
+showWelcome()
 }
 
 }
 
+
+function showWelcome(){
+
+const messages=document.getElementById("chat-messages")
+
+messages.innerHTML=`
+<div class="msg bot-msg">
+<div class="avatar">🤖</div>
+
+<div>
+
+<div class="msg-text">
+Hi 👋 I can tell you about Dharmesh Jamthe.
+</div>
+
+<div class="suggestions">
+
+<button onclick="quickAsk('about you')">About</button>
+
+<button onclick="quickAsk('skills')">Skills</button>
+
+<button onclick="quickAsk('education')">Education</button>
+
+<button onclick="quickAsk('show projects')">Projects</button>
+
+</div>
+
+</div>
+</div>
+`
+
 }
+
+
+function quickAsk(text){
+
+document.getElementById("chat-input").value=text
+sendMessage()
+
+}
+
+
+const projects=[
+
+{
+name:"Retail ERP System",
+desc:"Inventory and purchase management system with barcode scanning.",
+img:"images/erp.png",
+github:"https://github.com/",
+demo:"projects.html"
+},
+
+{
+name:"Data Analytics Dashboard",
+desc:"Power BI dashboard for analyzing retail sales trends.",
+img:"images/erp.png",
+github:"https://github.com/",
+demo:"projects.html"
+},
+
+{
+name:"Portfolio Website",
+desc:"Personal developer portfolio with AI chatbot.",
+img:"images/erp.png",
+github:"https://github.com/",
+demo:"projects.html"
+},
+
+{
+name:"Barcode Inventory System",
+desc:"Track products and stock using barcode scanning.",
+img:"images/erp.png",
+github:"https://github.com/",
+demo:"projects.html"
+}
+
+]
+
 
 
 async function sendMessage(){
 
-let input = document.getElementById("chat-input");
-let message = input.value;
 
-if(message==="") return;
+const input=document.getElementById("chat-input")
+const messages=document.getElementById("chat-messages")
 
-let box = document.getElementById("chat-messages");
+const text=input.value.trim()
 
-box.innerHTML += "<p><b>You:</b> "+message+"</p>";
+if(!text)return
 
-input.value="";
 
-let res = await fetch("http://127.0.0.1:8001/chat",{
+// USER MESSAGE
+
+const user=document.createElement("div")
+user.className="msg user-msg"
+
+user.innerHTML=`
+<div class="msg-text">${text}</div>
+`
+
+messages.appendChild(user)
+
+input.value=""
+
+
+const bot=document.createElement("div")
+bot.className="msg bot-msg"
+
+messages.appendChild(bot)
+
+messages.scrollTop=messages.scrollHeight
+
+
+const msg=text.toLowerCase()
+
+
+// PROJECT CARDS
+
+if(
+msg.includes("project") ||
+msg.includes("erp") ||
+msg.includes("portfolio") ||
+msg.includes("dashboard") ||
+msg.includes("barcode")
+){
+
+function showProjectCards(bot){
+
+let html = `
+<div class="avatar">🤖</div>
+<div>
+<div class="msg-text">Here are Dharmesh's main projects:</div>
+`
+
+projects.forEach(p=>{
+
+html += `
+<div class="project-card-chat">
+
+<img src="${p.img}" alt="${p.name}">
+
+<div class="project-card-content">
+
+<h4>${p.name}</h4>
+
+<p>${p.desc}</p>
+
+<div class="project-links">
+<a href="${p.github}" target="_blank">GitHub</a>
+<a href="${p.demo}" class="demo">Demo</a>
+</div>
+
+</div>
+</div>
+`
+
+})
+
+html += `</div>`
+
+bot.innerHTML = html
+
+}
+
+
+// SKILLS
+
+if(msg.includes("skill") || msg.includes("skills")){
+
+bot.innerHTML=`
+<div class="avatar">🤖</div>
+<div class="msg-text">
+Technical Skills:<br>
+• Python<br>
+• JavaScript<br>
+• HTML<br>
+• CSS<br>
+• FastAPI<br>
+• Supabase<br>
+</div>
+`
+
+return
+}
+
+
+// EDUCATION
+
+if(msg.includes("education")){
+
+bot.innerHTML=`
+<div class="avatar">🤖</div>
+<div class="msg-text">
+Dharmesh Jamthe is currently pursuing B.Tech from SAGE University and completed Higher Secondary with PCM.
+</div>
+`
+
+return
+}
+
+
+// ABOUT
+
+if(msg.includes("about") || msg.includes("yourself")){
+
+bot.innerHTML=`
+<div class="avatar">🤖</div>
+<div class="msg-text">
+Dharmesh Jamthe is a B.Tech student and developer interested in web development, data analytics and building software projects.
+</div>
+`
+
+return
+}
+
+// NAME
+
+if(msg.includes("name")){
+
+bot.innerHTML=`
+<div class="avatar">🤖</div>
+<div class="msg-text">
+My name is Dharmesh Jamthe.
+</div>
+`
+
+return
+}
+
+
+// ABOUT
+
+if(
+msg.includes("about") ||
+msg.includes("yourself") ||
+msg.includes("introduce")
+){
+
+bot.innerHTML=`
+<div class="avatar">🤖</div>
+<div class="msg-text">
+Dharmesh Jamthe is a B.Tech 3rd year student at SAGE University. 
+He has completed the Google Data Analytics Professional Certificate 
+and works on web development, data analytics and software development projects.
+</div>
+`
+
+return
+}
+
+
+// EDUCATION
+
+if(msg.includes("education")){
+
+bot.innerHTML=`
+<div class="avatar">🤖</div>
+<div class="msg-text">
+Dharmesh Jamthe is currently pursuing B.Tech from SAGE University.
+He completed Higher Secondary education with PCM.
+He also completed the Google Data Analytics Professional Certificate.
+</div>
+`
+
+return
+}
+
+
+// SKILLS
+
+if(msg.includes("skill")){
+
+bot.innerHTML=`
+<div class="avatar">🤖</div>
+<div class="msg-text">
+Technical Skills:<br>
+• Python<br>
+• JavaScript<br>
+• HTML & CSS<br>
+• FastAPI<br>
+• Supabase<br>
+• REST APIs<br><br>
+
+Data Skills:<br>
+• Data Analysis<br>
+• Data Visualization<br>
+• Data Cleaning
+</div>
+`
+
+return
+}
+
+
+
+// BOT THINKING
+
+bot.innerHTML=`
+<div class="avatar">🤖</div>
+<div class="typing">
+<span></span>
+<span></span>
+<span></span>
+</div>
+`
+
+
+try{
+
+const res=await fetch("http://127.0.0.1:8000/chat",{
 
 method:"POST",
+
 headers:{
 "Content-Type":"application/json"
 },
-body:JSON.stringify({message:message})
 
+body:JSON.stringify({
+message:text
+})
+
+})
+
+const data=await res.json()
+
+const avatar=document.createElement("div")
+avatar.className="avatar"
+avatar.innerText="🤖"
+
+const textBox=document.createElement("div")
+textBox.className="msg-text"
+
+bot.innerHTML=""
+bot.appendChild(avatar)
+bot.appendChild(textBox)
+
+const cleanText=data.reply
+.replace(/\*\*/g,"")
+.replace(/\*/g,"")
+.replace(/–/g,"\n• ")
+.replace(/- /g,"\n• ")
+
+let i=0
+
+function typeEffect(){
+
+textBox.innerHTML=
+cleanText.slice(0,i) +
+'<span class="typing-cursor">|</span>'
+
+i++
+
+if(i<cleanText.length){
+
+setTimeout(typeEffect,10)
+
+}else{
+
+textBox.innerHTML=cleanText
+
+}
+
+messages.scrollTop=messages.scrollHeight
+
+}
+
+typeEffect()
+
+}catch(error){
+
+bot.innerHTML=`<div class="msg-text">Server error</div>`
+
+}
+
+}   // sendMessage() close
+
+function filterProjects(type){
+
+const cards=document.querySelectorAll(".project-card")
+
+cards.forEach(card=>{
+
+if(type==="all"){
+card.style.display="block"
+}
+else if(card.dataset.type===type){
+card.style.display="block"
+}
+else{
+card.style.display="none"
+}
+
+})
+
+}
+
+}
+// ==========================
+// 3D AVATAR SYSTEM
+// ==========================
+
+import * as THREE from "https://unpkg.com/three@0.160.0/build/three.module.js";
+import { GLTFLoader } from "https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
+
+if(document.getElementById("avatarCanvas")){
+
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(
+60,
+window.innerWidth/window.innerHeight,
+0.1,
+1000
+);
+
+camera.position.set(0,1.6,3);
+
+const renderer = new THREE.WebGLRenderer({
+canvas:document.getElementById("avatarCanvas"),
+alpha:true,
+antialias:true
 });
 
-let data = await res.json();
+renderer.setSize(window.innerWidth,window.innerHeight);
 
-box.innerHTML += "<p><b>Bot:</b> "+data.reply+"</p>";
+const light = new THREE.DirectionalLight(0xffffff,2);
+light.position.set(2,5,5);
+scene.add(light);
 
-box.scrollTop = box.scrollHeight;
+const loader = new GLTFLoader();
+
+let avatar;
+
+loader.load("assets/avatar.glb",
+
+(gltf)=>{
+
+avatar = gltf.scene;
+
+avatar.scale.set(1.5,1.5,1.5);
+
+avatar.position.set(0,-1,0);
+
+scene.add(avatar);
+
+},
+
+undefined,
+
+(error)=>{
+
+console.error(error);
 
 }
 
+);
 
-// ENTER KEY SEND MESSAGE
+function animate(){
 
-document.addEventListener("DOMContentLoaded",()=>{
+requestAnimationFrame(animate);
 
-let input = document.getElementById("chat-input");
+if(avatar){
+avatar.rotation.y += 0.002;
+}
 
-if(input){
+renderer.render(scene,camera);
 
-input.addEventListener("keypress",(e)=>{
+}
 
-if(e.key==="Enter"){
-sendMessage();
+animate();
+
+}
+window.addEventListener("scroll",()=>{
+
+const scrollY = window.scrollY;
+
+if(avatar){
+
+avatar.rotation.y = scrollY * 0.002;
+avatar.position.y = -1 - scrollY * 0.001;
+
+const scale = 1.6 - scrollY * 0.0005;
+avatar.scale.set(scale,scale,scale);
+
 }
 
 });
-
-}
-
-});
-
-
-// QUICK BUTTONS
-
-function quickAsk(type){
-
-let box = document.getElementById("chat-messages");
-
-if(type==="projects"){
-
-box.innerHTML += "<p><b>You:</b> My Projects</p>";
-
-box.innerHTML += "<p><b>Bot:</b> I built a Retail ERP system, a Data Analytics Dashboard, and this Portfolio Website.</p>";
-
-box.innerHTML += "<p><b>Bot:</b> Opening projects page...</p>";
-
-setTimeout(()=>{
-window.location.href="projects.html";
-},2000);
-
-}
-
-if(type==="skills"){
-
-box.innerHTML += "<p><b>You:</b> My Skills</p>";
-
-box.innerHTML += "<p><b>Bot:</b> Python, SQL, Data Analytics, Power BI, HTML, CSS, JavaScript and FastAPI.</p>";
-
-}
-
-if(type==="resume"){
-
-box.innerHTML += "<p><b>You:</b> Download Resume</p>";
-
-box.innerHTML += "<p><b>Bot:</b> Downloading resume...</p>";
-
-window.open("http://127.0.0.1:8001/download-resume");
-
-}
-
-box.scrollTop = box.scrollHeight;
-
-}
